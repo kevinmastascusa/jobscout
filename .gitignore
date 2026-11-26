@@ -1,0 +1,12 @@
+# The crawled job database and its backups: large, and rebuilt by `python jobscout.py crawl`
+data/
+*.db
+
+# Generated market reports
+out/
+
+# Your own skills list (start from my_skills.example.json)
+my_skills.json
+
+__pycache__/
+.pytest_cache/

@@ -1,0 +1,317 @@
+{
+  "_comment": "Role groups (matched on job TITLE; first match wins, so specific roles go first), role_families (which groups the report treats as AI, data or cloud roles; every role is in exactly one family) and skills (matched on title + full description; a company naming its own product, like 'Databricks' in Databricks postings, doesn't count). Python regex, case-insensitive. Your own skills for the gap analysis go in my_skills.json, which stays out of git (start from my_skills.example.json). Keep each tool name matching exactly one skill; a test checks it. Edit freely.",
+  "roles": {
+    "Forward Deployed / Solutions": "forward[- ]deployed|deployment (strategist|engineer)|solutions? (engineer|architect)|customer engineer|field engineer",
+    "Analytics Engineering": "analytics engineer",
+    "BI / Data Warehouse": "business intelligence|(?<!ai/)\\bbi\\b(?!-)|data ?warehous|\\bedw\\b|power ?bi|\\btableau\\b|\\blooker\\b|\\bqlik|\\bssrs\\b|reporting (developer|engineer)",
+    "ETL / Data Integration": "\\betl\\b|\\belt\\b|data integration|\\binformatica\\b|\\bssis\\b|\\btalend\\b|data migration",
+    "Data Engineering": "\\bdata (engineer|engineering|platform|infrastructure|pipelines?|architect|architecture|modell?er|systems|foundations)\\b|\\bdataops\\b|big data|\\bdatabases?\\b|\\bdba\\b|\\bsql (developer|engineer|dba)\\b|\\bspark\\b|\\bkafka\\b",
+    "Data Governance / Quality": "data (governance|quality|stewards?|stewardship|catalog|lineage|management|operations|profiling|integrity)|master data|\\bmdm\\b|metadata",
+    "Data Scientist": "data scien(ce|tist)",
+    "Data Analyst / Analytics": "data analy|\\banalytics\\b|(reporting|insights|business|product|marketing) analyst",
+    "Security / Safety / Risk / Governance": "safety|security|governance|trust|policy|risk|compliance",
+    "Inference / GPU / Infra": "inference|gpu|cuda|kernel|ml infra|ai infra",
+    "Research / Scientist": "research (engineer|scientist)|\\bscientist\\b",
+    "AI / LLM Engineer": "\\b(ai|llm|genai|applied ai|machine learning|ml)\\b.*\\b(engineer|developer)\\b|\\bengineer\\b.*\\b(ai|llm|ml)\\b",
+    "Cloud / Infrastructure": "^(?!.*\\b(data ?cent(er|re)s?|sales|account (executive|manager)|marketing|recruit\\w*|product manager)\\b).*(\\bcloud\\b|infrastructure|\\bnoc\\b|network operations|network (engineer|administrator|technician)|\\bsystems? (administrator|engineer)\\b|\\bsysadmin\\b|site reliability|\\bsre\\b|devops|\\b(it|technical) support\\b|help ?desk|desktop support)"
+  },
+  "role_families": {
+    "AI": [
+      "Forward Deployed / Solutions",
+      "Security / Safety / Risk / Governance",
+      "Inference / GPU / Infra",
+      "Research / Scientist",
+      "AI / LLM Engineer"
+    ],
+    "Data": [
+      "Analytics Engineering",
+      "BI / Data Warehouse",
+      "ETL / Data Integration",
+      "Data Engineering",
+      "Data Governance / Quality",
+      "Data Scientist",
+      "Data Analyst / Analytics"
+    ],
+    "Cloud": [
+      "Cloud / Infrastructure"
+    ]
+  },
+  "skills": {
+    "Python": [
+      "\\bpython\\b"
+    ],
+    "LLMs": [
+      "\\bllms?\\b",
+      "large language model",
+      "generative ai",
+      "\\bgenai\\b",
+      "foundation model"
+    ],
+    "RAG / retrieval": [
+      "\\brag\\b",
+      "retrieval[- ]augmented",
+      "vector (database|db|store|search)",
+      "embeddings?"
+    ],
+    "Agents": [
+      "\\bagents?\\b",
+      "\\bagentic\\b",
+      "tool[- ]use",
+      "\\bmcp\\b"
+    ],
+    "Evals": [
+      "\\bevals?\\b",
+      "\\bevaluations?\\b",
+      "benchmark"
+    ],
+    "Fine-tuning / RL": [
+      "fine[- ]?tun",
+      "\\blora\\b",
+      "\\brlhf\\b",
+      "reinforcement learning",
+      "post[- ]training"
+    ],
+    "PyTorch": [
+      "pytorch",
+      "\\btorch\\b"
+    ],
+    "CUDA / GPU": [
+      "\\bcuda\\b",
+      "\\bgpus?\\b",
+      "\\btriton\\b",
+      "kernels?"
+    ],
+    "Distributed systems": [
+      "distributed (systems|training|computing)",
+      "large[- ]scale (systems|infrastructure|distributed)"
+    ],
+    "Cloud: AWS": [
+      "\\baws\\b",
+      "amazon web services",
+      "sagemaker",
+      "bedrock"
+    ],
+    "Cloud: GCP": [
+      "\\bgcp\\b",
+      "google cloud",
+      "vertex",
+      "bigquery"
+    ],
+    "Cloud: Azure": [
+      "\\bazure\\b"
+    ],
+    "Docker / Kubernetes": [
+      "docker",
+      "kubernetes",
+      "\\bk8s\\b"
+    ],
+    "Linux": [
+      "\\blinux\\b",
+      "\\bunix\\b",
+      "\\brhel\\b",
+      "\\bubuntu\\b"
+    ],
+    "Terraform / IaC": [
+      "\\bterraform\\b",
+      "infrastructure as code",
+      "\\biac\\b",
+      "\\bpulumi\\b",
+      "cloudformation",
+      "\\bansible\\b"
+    ],
+    "Networking": [
+      "computer networking",
+      "network(ing)? (fundamentals|protocols|engineering|administration|troubleshooting|security)",
+      "tcp/ip",
+      "\\bdns\\b",
+      "\\bdhcp\\b",
+      "\\bvpns?\\b",
+      "\\bsubnet",
+      "\\bfirewalls?\\b",
+      "\\bload balanc",
+      "\\bbgp\\b",
+      "\\bvlans?\\b"
+    ],
+    "Certifications (cloud / IT)": [
+      "\\bcertifi(ed|cations?)\\b(?=.{0,40}\\b(aws|azure|gcp|google cloud|cloud|comptia|cisco|kubernetes|linux|oracle|oci)\\b)",
+      "(aws|azure|gcp|google cloud|oracle cloud|oci) certifi",
+      "associate cloud engineer",
+      "solutions architect[- ]associate",
+      "\\baz-\\d{3}\\b",
+      "\\bcomptia\\b",
+      "network\\+",
+      "security\\+",
+      "\\bccna\\b",
+      "\\bckad?\\b",
+      "\\brhcsa\\b"
+    ],
+    "SQL / data": [
+      "\\bsql\\b",
+      "postgres",
+      "data pipelines?"
+    ],
+    "Snowflake": [
+      "\\bsnowflake\\b"
+    ],
+    "dbt": [
+      "\\bdbt\\b",
+      "data build tool"
+    ],
+    "Airflow / orchestration": [
+      "\\bairflow\\b",
+      "\\bdagster\\b",
+      "\\bprefect\\b",
+      "\\bluigi\\b",
+      "(workflow|data|pipeline) orchestration"
+    ],
+    "Spark": [
+      "apache spark",
+      "\\bpyspark\\b",
+      "spark ?sql",
+      "\\bspark\\b(?! capital)",
+      "\\bhadoop\\b"
+    ],
+    "Databricks": [
+      "\\bdatabricks\\b",
+      "delta lake",
+      "\\bmedallion\\b",
+      "unity catalog"
+    ],
+    "Kafka / streaming": [
+      "\\bkafka\\b",
+      "\\bkinesis\\b",
+      "\\bflink\\b",
+      "stream processing",
+      "event streaming",
+      "real[- ]time (data|streaming)"
+    ],
+    "ETL / ELT": [
+      "\\betl\\b",
+      "\\belt\\b",
+      "\\bssis\\b",
+      "informatica",
+      "\\btalend\\b",
+      "fivetran",
+      "\\bairbyte\\b",
+      "matillion",
+      "data factory",
+      "data ingestion",
+      "extract,? transform,? (and )?load"
+    ],
+    "Data warehousing / modeling": [
+      "data ?warehous",
+      "dimensional model",
+      "star schemas?",
+      "\\bkimball\\b",
+      "data vault",
+      "data marts?",
+      "fact tables?",
+      "slowly changing",
+      "\\bolap\\b",
+      "lakehouse",
+      "data model(l)?ing",
+      "\\bredshift\\b",
+      "\\bsynapse\\b",
+      "\\bteradata\\b"
+    ],
+    "Data governance / quality": [
+      "data governance",
+      "data quality",
+      "data lineage",
+      "data catalog",
+      "data stewards?",
+      "data stewardship",
+      "master data",
+      "metadata management",
+      "data profiling",
+      "\\bcollibra\\b",
+      "\\balation\\b",
+      "great expectations",
+      "data contracts?"
+    ],
+    "Data viz / BI": [
+      "\\btableau\\b",
+      "power ?bi",
+      "\\blooker\\b",
+      "\\bdomo\\b",
+      "data visuali[sz]ation",
+      "\\bbi tools?\\b",
+      "\\bqlik",
+      "\\bssrs\\b",
+      "\\bmetabase\\b"
+    ],
+    "Excel / spreadsheets": [
+      "microsoft excel",
+      "\\bms excel\\b",
+      "advanced excel",
+      "^excel$",
+      "\\bexcel\\b(?=\\s*(,|/|\\)|and\\b|or\\b|skills|spreadsheets?|formulas?|vba|macros|models?|pivot))",
+      "pivot tables?",
+      "\\bvlookups?\\b",
+      "\\bxlookups?\\b",
+      "spreadsheets?",
+      "google sheets"
+    ],
+    "TypeScript / JS": [
+      "typescript",
+      "javascript",
+      "node\\.?js",
+      "react"
+    ],
+    "Java": [
+      "\\bjava\\b"
+    ],
+    "Go / Rust / C++": [
+      "\\bgolang\\b",
+      "\\bgo\\b(?! to)",
+      "\\brust\\b",
+      "c\\+\\+"
+    ],
+    "Production / MLOps": [
+      "mlops",
+      "in production",
+      "production systems?",
+      "ci/cd",
+      "observability",
+      "monitoring"
+    ],
+    "AI governance / guardrails": [
+      "(?<!data )governance",
+      "guardrails?",
+      "responsible ai",
+      "\\bai safety\\b",
+      "trust (and|&) safety",
+      "\\bhipaa\\b",
+      "soc ?2",
+      "\\bgdpr\\b",
+      "fedramp",
+      "compliance (requirements|frameworks?|standards|controls)"
+    ],
+    "Healthcare": [
+      "clinical",
+      "\\bhipaa\\b",
+      "\\bphi\\b",
+      "life sciences",
+      "health ?systems?",
+      "hospitals?",
+      "patients?",
+      "\\behr\\b"
+    ],
+    "Customer-facing": [
+      "customer[- ]facing",
+      "work(ing)? (directly )?with customers",
+      "client[- ]facing",
+      "stakeholders?"
+    ],
+    "Travel": [
+      "\\btravel\\b",
+      "on[- ]site with customers"
+    ],
+    "Startup / 0-to-1": [
+      "0 ?(-|to) ?1",
+      "zero to one",
+      "early[- ]stage",
+      "founding"
+    ]
+  }
+}

@@ -1,0 +1,9 @@
+{
+  "_comment": "Copy to my_skills.json and list your own skills, using the skill names in market.json.",
+  "my_skills": [
+    "Python",
+    "SQL / data",
+    "Docker / Kubernetes"
+  ],
+  "_not_yet": []
+}
