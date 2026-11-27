@@ -8,9 +8,14 @@ Sources (all public and keyless):
   - Greenhouse job boards   https://boards-api.greenhouse.io/v1/boards/{token}/jobs
   - Lever job boards        https://api.lever.co/v0/postings/{company}
   - Ashby job boards        https://api.ashbyhq.com/posting-api/job-board/{org}
+  - Workable job boards     https://www.workable.com/api/accounts/{subdomain}?details=true
+    (Workable's documented public endpoint; their API FAQ allows 10 requests per 10 seconds)
   - Hacker News "Who is hiring?" via the HN Algolia API
   - Remotive remote-jobs API (their terms: link back to Remotive and name it as the source;
     at most about 4 calls a day, never more than 2 a minute)
+
+Not used: SmartRecruiters. Its Posting API is documented for customers' own career sites, and
+api.smartrecruiters.com/robots.txt disallows every crawler except LinkedIn's (checked 2026-11-26).
 """
 
 from __future__ import annotations
@@ -101,11 +106,11 @@ def iso_from_ms(ms) -> str | None:
     return datetime.fromtimestamp(int(ms) / 1000, tz=timezone.utc).isoformat()
 
 
-def get_json(url: str, params: dict | None = None):
+def get_json(url: str, params: dict | None = None, gap: float = REQUEST_GAP_S):
     if params:
         url += "?" + urllib.parse.urlencode(params)
     req = urllib.request.Request(url, headers={"User-Agent": USER_AGENT, "Accept": "application/json"})
-    time.sleep(REQUEST_GAP_S)
+    time.sleep(gap)
     with urllib.request.urlopen(req, timeout=30) as resp:
         return json.load(resp)
 
@@ -204,7 +209,52 @@ def fetch_ashby(token: str, company: str) -> list[dict]:
     return parse_ashby(token, company, data)
 
 
-BOARD_FETCHERS = {"greenhouse": fetch_greenhouse, "lever": fetch_lever, "ashby": fetch_ashby}
+WORKABLE_GAP_S = 1.0  # one account a second keeps under Workable's 10 requests per 10 seconds
+
+
+def _workable_place(loc: dict) -> str:
+    """'Dallas, Texas, United States' from a job row (state) or one of its locations (region)."""
+    return ", ".join(p for p in (loc.get("city"), loc.get("region") or loc.get("state"), loc.get("country")) if p)
+
+
+def parse_workable(token: str, company: str, data: dict) -> list[dict]:
+    """Workable lists a job once per location, every row under the job's one shortcode; those
+    rows become one job with all its places. Remote comes from Workable's own flag (workplace_type
+    when sent, else telecommuting), even when a title says "Remote". Workable has no salary field,
+    so the only salary is a "$" range in a US job's text, found by make_job."""
+    rows: dict[str, list[dict]] = {}
+    for j in data.get("jobs", []):
+        rows.setdefault(j["shortcode"], []).append(j)
+    jobs = []
+    for code, same in rows.items():
+        j = same[0]
+        locs = [loc for r in same for loc in (r.get("locations") or [r]) if not loc.get("hidden")]
+        places = list(dict.fromkeys(p for p in map(_workable_place, locs) if p))
+        in_us = any(loc.get("countryCode") == "US" or loc.get("country") == "United States" for loc in locs)
+        kind = str(j.get("workplace_type") or "").lower()
+        remote = kind == "remote" if kind else any(r.get("telecommuting") for r in same)
+        posted = j.get("published_on") or j.get("created_at")
+        job = make_job(
+            id=f"workable:{token}:{code}", source="workable", company=company,
+            title=j.get("title"), location="; ".join(places), remote=remote,
+            description=html_to_text(j.get("description")), url=j.get("url") or j.get("shortlink"),
+            posted=f"{posted}T00:00:00+00:00" if posted and "T" not in posted else posted,
+        )
+        job["remote"] = remote  # make_job would also count "remote" in the title or place
+        if not in_us and job["salary_min"] is not None:  # "$" outside the US is rarely US dollars
+            job.update(salary_min=None, salary_max=None, salary_source=None)
+        jobs.append(job)
+    return jobs
+
+
+def fetch_workable(token: str, company: str) -> list[dict]:
+    # The documented URL redirects to apply.workable.com; details=true adds each job's description.
+    data = get_json(f"https://www.workable.com/api/accounts/{token}", {"details": "true"}, gap=WORKABLE_GAP_S)
+    return parse_workable(token, company, data)
+
+
+BOARD_FETCHERS = {"greenhouse": fetch_greenhouse, "lever": fetch_lever, "ashby": fetch_ashby,
+                  "workable": fetch_workable}
 
 
 # ---------- Hacker News "Who is hiring?" -----------------------------------

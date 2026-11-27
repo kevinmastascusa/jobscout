@@ -1,5 +1,5 @@
 {
-  "_comment": "Company job boards to crawl. Key = board token from the company's careers URL (e.g. boards.greenhouse.io/<token>, jobs.lever.co/<token>, jobs.ashbyhq.com/<token>). Value = display name. Boards that 404 are reported after each crawl.",
+  "_comment": "Company job boards to crawl. Key = board token from the company's careers URL (e.g. boards.greenhouse.io/<token>, jobs.lever.co/<token>, jobs.ashbyhq.com/<token>, apply.workable.com/<token>). Value = display name. Boards that 404 are reported after each crawl.",
   "_added_2026-11-26": "Boards added for data roles (data engineering, analytics engineering, BI / data warehouse, data analyst). Each token was checked live. They include healthcare data companies (Flatiron Health, Oscar Health, Truveta, Garner Health, Clover Health, Zocdoc, Omada Health), a data consultancy (phData), data-infra vendors (Snowflake, Fivetran, ClickHouse, Metabase) and remote-first tech companies with data teams (Instacart, Reddit, Pinterest, Chime, Coinbase, Upstart). Most data warehousing jobs at ordinary employers sit on Workday or iCIMS, which have no public API, so coverage there is thin.",
   "greenhouse": {
     "anthropic": "Anthropic",
@@ -98,6 +98,24 @@
     "dandelionhealth": "Dandelion Health",
     "snowflake": "Snowflake",
     "clickhouse": "ClickHouse"
+  },
+  "_workable": "Added 2026-11-26, each token checked live on Workable's documented endpoint. AppGate and Sumble were the starting pair. The other 13 post remote US data, analytics or cloud roles: healthcare data and health-tech firms (Prominence Advisors, Claritas Rx, Bask Health, Vatica Health), data and IT consultancies (Tiger Analytics, V4C.ai, Sand Cherry Associates, Mindex), an IT solutions provider hiring associate systems engineers on three shifts (iT1), and A2Z Sync, Facet, Seeq and Hugging Face. Left out: boards with no open jobs or only onsite ones (most insurers and MSPs found), offshore or nearshore staffing (Pavago, Workana, Scalepex), AI-rater gig listings (Weekday AI) and 2024 'entry level, no degree' reposts (NoGigiddy). SmartRecruiters is not crawled: api.smartrecruiters.com/robots.txt disallows every crawler except LinkedIn's.",
+  "workable": {
+    "appgate": "AppGate",
+    "sumble-inc": "Sumble",
+    "prominence-advisors": "Prominence Advisors",
+    "claritasrx": "Claritas Rx",
+    "bask-health-1": "Bask Health",
+    "vatica-health": "Vatica Health",
+    "tiger-analytics": "Tiger Analytics",
+    "v4c": "V4C.ai",
+    "sand-cherry-associates-1": "Sand Cherry Associates",
+    "mindex": "Mindex",
+    "it1": "iT1",
+    "a2z-sync": "A2Z Sync",
+    "facetwealth": "Facet",
+    "seeq": "Seeq",
+    "huggingface": "Hugging Face"
   },
   "_remotive": "One unfiltered call per crawl (Remotive asks for at most about 4 calls a day and blocks more than 2 a minute); the role groups in market.json do the filtering. A remotive_searches list instead makes one call per term, 31 seconds apart.",
   "remotive": true,

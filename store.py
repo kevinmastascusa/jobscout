@@ -31,7 +31,7 @@ CREATE INDEX IF NOT EXISTS jobs_fp ON jobs(fingerprint);
 FTS_KEYED_BY_ROWID = 1
 
 # When the same job appears in several sources, keep the most complete one.
-SOURCE_PRIORITY = {"greenhouse": 0, "lever": 0, "ashby": 0, "remotive": 1, "hn": 2}
+SOURCE_PRIORITY = {"greenhouse": 0, "lever": 0, "ashby": 0, "workable": 0, "remotive": 1, "hn": 2}
 
 
 def connect(path: Path) -> sqlite3.Connection:

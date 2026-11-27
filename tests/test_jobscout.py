@@ -371,5 +371,80 @@ class RemotiveTests(unittest.TestCase):
         sleep.assert_called_once_with(sources.REMOTIVE_GAP_S)
 
 
+# Workable's public account endpoint (www.workable.com/api/accounts/<slug>?details=true), trimmed
+# from AppGate's live response on 2026-11-26: one row per location, all under the job's shortcode.
+_WK_US = {"title": "Associate Data Analyst", "shortcode": "AB12", "telecommuting": True,
+          "url": "https://apply.workable.com/j/AB12", "published_on": "2026-11-20",
+          "country": "United States", "state": "", "city": "",
+          "locations": [{"country": "United States", "countryCode": "US", "city": "", "region": "", "hidden": False}],
+          "description": "<p>Build <b>dbt</b> models and dashboards. $70,000 - $85,000 a year.</p>"}
+WORKABLE = {"name": "Acme", "description": None, "jobs": [
+    _WK_US,
+    dict(_WK_US, state="Texas", city="Dallas", locations=[
+        {"country": "United States", "countryCode": "US", "city": "Dallas", "region": "Texas", "hidden": False}]),
+    {"title": "NOC Technician (Remote)", "shortcode": "CD34", "telecommuting": False,
+     "url": "https://apply.workable.com/j/CD34", "published_on": "2026-11-21",
+     "country": "Mexico", "state": "Nuevo Leon", "city": "Monterrey",
+     "locations": [{"country": "Mexico", "countryCode": "MX", "city": "Monterrey", "region": "Nuevo Leon",
+                    "hidden": False}],
+     "description": "<p>Watch alerts and escalate. $40,000 - $50,000.</p>"},
+]}
+
+
+class WorkableTests(unittest.TestCase):
+    def parse(self, data=WORKABLE):
+        return sources.parse_workable("acme", "Acme", data)
+
+    def test_rows_for_each_location_become_one_job(self):
+        jobs = self.parse()
+        self.assertEqual([j["id"] for j in jobs], ["workable:acme:AB12", "workable:acme:CD34"])
+        j = jobs[0]
+        self.assertEqual(j["location"], "United States; Dallas, Texas, United States")
+        self.assertEqual(j["posted"], "2026-11-20T00:00:00+00:00")
+        self.assertEqual(j["url"], "https://apply.workable.com/j/AB12")
+        self.assertIn("dbt models", j["description"])
+        self.assertNotIn("<", j["description"])
+
+    def test_salary_comes_only_from_a_us_jobs_text(self):
+        us, mexico = self.parse()
+        self.assertEqual((us["salary_min"], us["salary_max"], us["salary_source"]), (70000, 85000, "parsed from text"))
+        self.assertEqual((mexico["salary_min"], mexico["salary_source"]), (None, None))  # "$" may be pesos
+
+    def test_workables_remote_flag_wins_over_the_title(self):
+        self.assertFalse(self.parse()[1]["remote"])  # "(Remote)" in the title, telecommuting False
+        hybrid = dict(_WK_US, workplace_type="hybrid")  # telecommuting is True on this row
+        self.assertFalse(self.parse({"jobs": [hybrid]})[0]["remote"])
+        self.assertTrue(self.parse({"jobs": [dict(WORKABLE["jobs"][2], workplace_type="remote")]})[0]["remote"])
+
+    def test_fetch_uses_the_documented_endpoint_at_workables_pace(self):
+        with mock.patch.object(sources, "get_json", return_value=WORKABLE) as get:
+            self.assertEqual(len(sources.fetch_workable("acme", "Acme")), 2)
+        get.assert_called_once_with("https://www.workable.com/api/accounts/acme", {"details": "true"},
+                                    gap=sources.WORKABLE_GAP_S)
+        self.assertGreaterEqual(sources.WORKABLE_GAP_S, 1.0)  # their API FAQ: 10 requests per 10 seconds
+
+    def test_get_json_waits_the_gap_it_is_given(self):
+        resp = mock.MagicMock()
+        resp.__enter__.return_value.read.return_value = b'{"jobs": []}'
+        with mock.patch.object(sources.urllib.request, "urlopen", return_value=resp), \
+                mock.patch.object(sources.time, "sleep") as sleep:
+            self.assertEqual(sources.get_json("https://x", gap=1.0), {"jobs": []})
+            sources.get_json("https://x")
+        self.assertEqual([c.args for c in sleep.call_args_list], [(1.0,), (sources.REQUEST_GAP_S,)])
+
+    def test_workable_is_a_company_board_and_wins_dedupe(self):
+        self.assertIs(sources.BOARD_FETCHERS["workable"], sources.fetch_workable)
+        self.assertEqual(store.SOURCE_PRIORITY["workable"], 0)
+        with tempfile.TemporaryDirectory() as tmp:
+            conn = store.connect(Path(tmp) / "t.db")
+            try:
+                job = self.parse()[0]
+                store.upsert(conn, [job, dict(job, id="hn:1", source="hn")], store.now_iso())
+                res = store.search(conn, what="dbt")
+                self.assertEqual((res["count"], res["results"][0]["source"]), (1, "workable"))
+            finally:
+                conn.close()
+
+
 if __name__ == "__main__":
     unittest.main()

@@ -2,7 +2,7 @@
 
 It works like Adzuna: crawl many sources, normalize them into one database,
 de-duplicate, and search. Data comes only from public, documented APIs
-(company job boards on Greenhouse/Lever/Ashby, Hacker News "Who is hiring?",
+(company job boards on Greenhouse/Lever/Ashby/Workable, Hacker News "Who is hiring?",
 Remotive). No scraping of sites that forbid it.
 
 Usage:
@@ -210,7 +210,7 @@ def market(conn) -> Path:
         for r in sorted(remote, key=lambda r: r["created"] or "", reverse=True)[:15]:
             L.append(f"- [{r['title']}]({r['redirect_url']}) at {r['company']['display_name']} "
                      f"({r['location']['display_name'] or 'Remote'}, via {r['source']})")
-    L += ["", "Sources: company job boards (Greenhouse, Lever, Ashby), "
+    L += ["", "Sources: company job boards (Greenhouse, Lever, Ashby, Workable), "
           "[Hacker News Who is hiring](https://news.ycombinator.com/submitted?id=whoishiring), "
           "[Remotive](https://remotive.com)."]
 

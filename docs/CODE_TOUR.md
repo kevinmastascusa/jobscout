@@ -28,27 +28,27 @@ From [lines 50 to 61](../jobscout.py#L50-L61):
             print(f"  {kind:10} {name:22} {len(jobs):4} open  (+{new} new, {closed} closed)")
 ```
 
-## 3. Polite requests: [`get_json()`](../sources.py#L104-L110)
+## 3. Polite requests: [`get_json()`](../sources.py#L109-L115)
 
-Every source goes through one function: it waits half a second, names the tool in its User-Agent, and times out after 30 seconds.
+Every source goes through one function: it waits half a second (or the gap a source passes in, one second between Workable boards), names the tool in its User-Agent, and times out after 30 seconds.
 
-From [`get_json()`](../sources.py#L104-L110):
+From [`get_json()`](../sources.py#L109-L115):
 
 ```python
-def get_json(url: str, params: dict | None = None):
+def get_json(url: str, params: dict | None = None, gap: float = REQUEST_GAP_S):
     if params:
         url += "?" + urllib.parse.urlencode(params)
     req = urllib.request.Request(url, headers={"User-Agent": USER_AGENT, "Accept": "application/json"})
-    time.sleep(REQUEST_GAP_S)
+    time.sleep(gap)
     with urllib.request.urlopen(req, timeout=30) as resp:
         return json.load(resp)
 ```
 
-## 4. One source's quirks: [`parse_ashby()`](../sources.py#L179-L199)
+## 4. One source's quirks: [`parse_ashby()`](../sources.py#L184-L204)
 
 Each parser maps one API's fields into the shared shape. Ashby's shows the kind of cleaning involved: salaries are kept only when they are annual and in US dollars, and the remote flag comes from `workplaceType` when it is present, because `isRemote` is also set on hybrid jobs.
 
-From [lines 182 to 194](../sources.py#L182-L194):
+From [lines 187 to 199](../sources.py#L187-L199):
 
 ```python
         lo = hi = None
@@ -66,11 +66,11 @@ From [lines 182 to 194](../sources.py#L182-L194):
             else bool(j.get("isRemote")),
 ```
 
-## 5. The shared job shape: [`make_job()`](../sources.py#L113-L128)
+## 5. The shared job shape: [`make_job()`](../sources.py#L118-L133)
 
 `make_job()` builds the one dict every source returns. When a source gives no remote flag, it looks for words like "remote" or "anywhere" in the location and title, and when it gives no salary, it looks for a dollar range in the description.
 
-From [lines 122 to 128](../sources.py#L122-L128):
+From [lines 122 to 128](../sources.py#L127-L133):
 
 ```python
     if not job["remote"]:
@@ -82,11 +82,11 @@ From [lines 122 to 128](../sources.py#L122-L128):
     return job
 ```
 
-## 6. Repairing salaries: [`sane_annual_usd()`](../sources.py#L79-L95)
+## 6. Repairing salaries: [`sane_annual_usd()`](../sources.py#L84-L100)
 
 Boards sometimes give thousands (230 to 350 meaning $230k to $350k) or a typo in one end. This turns those into plausible annual ranges and drops anything that still isn't one, rather than let it skew medians.
 
-From [lines 83 to 95](../sources.py#L83-L95):
+From [lines 83 to 95](../sources.py#L88-L100):
 
 ```python
     try:
