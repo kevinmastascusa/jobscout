@@ -1,0 +1,5 @@
+{
+  "name": "jobscout",
+  "image": "mcr.microsoft.com/devcontainers/python:3.13",
+  "postCreateCommand": "python -m unittest discover -s tests"
+}

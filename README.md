@@ -67,6 +67,12 @@ python jobscout.py serve                    # Adzuna-style API on 127.0.0.1:8899
 
 Search parameters mirror Adzuna's (`what`, `what_phrase`, `what_or`, `what_exclude`, `title_only`, `max_days_old`, `salary_min`, `sort_by`), and `serve` answers `/v1/api/jobs/us/search/{page}` with Adzuna-shaped JSON, so code written for Adzuna can point here instead.
 
+### In a codespace
+
+[![Open in GitHub Codespaces](https://github.com/codespaces/badge.svg)](https://codespaces.new/kevinmastascusa/jobscout)
+
+The repo has a [dev container](.devcontainer/devcontainer.json): a description of a ready-made Linux environment that GitHub Codespaces and VS Code can start. It is a plain Python 3.13 image, because jobscout needs nothing installed, and creating it runs the tests once.
+
 ## Files you edit
 
 - `companies.json`: which company boards to crawl. Find a company's token in its careers URL (`boards.greenhouse.io/<token>`, `jobs.lever.co/<token>`, `jobs.ashbyhq.com/<token>`, `apply.workable.com/<token>`). Crawls report boards that 404.

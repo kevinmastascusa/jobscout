@@ -121,6 +121,7 @@ Two JSON files steer the work: [`companies.json`](companies.json) lists the boar
 | [`market.json`](market.json) | role groups, role families and skill patterns |
 | [`my_skills.example.json`](my_skills.example.json) | the format of the local, untracked `my_skills.json` |
 | [`.github/workflows/tests.yml`](.github/workflows/tests.yml) | CI: the tests on every push to main and every pull request, on Python 3.11, 3.12 and 3.13 |
+| [`.devcontainer/devcontainer.json`](.devcontainer/devcontainer.json) | the dev container: a plain Python 3.13 image that runs the tests when it is created |
 
 ## Design decisions and trade-offs
 
