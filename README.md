@@ -1,5 +1,7 @@
 # jobscout
 
+[![tests](https://github.com/kevinmastascusa/jobscout/actions/workflows/tests.yml/badge.svg)](https://github.com/kevinmastascusa/jobscout/actions/workflows/tests.yml)
+
 Your own job search engine, built the way Adzuna works: crawl many sources, normalize them into one database, de-duplicate, and search. It uses only public, documented sources:
 
 - **Company job boards:** Greenhouse, Lever, Ashby and Workable public job-board APIs (full descriptions, often salary ranges)
@@ -84,3 +86,5 @@ Coverage is the companies you list plus HN and Remotive, not the whole market. D
 ```bash
 python -m unittest discover -s tests
 ```
+
+[GitHub Actions](.github/workflows/tests.yml) runs these tests on every push to main and every pull request, on Python 3.11, 3.12 and 3.13. Nothing is installed first, because jobscout has no third-party packages.

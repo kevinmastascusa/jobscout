@@ -120,6 +120,7 @@ Two JSON files steer the work: [`companies.json`](companies.json) lists the boar
 | [`companies.json`](companies.json) | the boards to crawl, by board token |
 | [`market.json`](market.json) | role groups, role families and skill patterns |
 | [`my_skills.example.json`](my_skills.example.json) | the format of the local, untracked `my_skills.json` |
+| [`.github/workflows/tests.yml`](.github/workflows/tests.yml) | CI: the tests on every push to main and every pull request, on Python 3.11, 3.12 and 3.13 |
 
 ## Design decisions and trade-offs
 
@@ -182,6 +183,8 @@ What they pin down:
 - Workable: one job from its rows for each location, a salary only from a US job's text, Workable's remote flag over the title, the documented endpoint read one board a second, `get_json()` waiting the gap it is given, and a Workable listing winning de-duplication ([`WorkableTests`](tests/test_jobscout.py#L394-L446)).
 
 Not covered by tests: the live APIs, the crawl loop itself, the HTTP server and the CLI output.
+
+[GitHub Actions](.github/workflows/tests.yml) runs these tests on every push to main and every pull request, once for each of Python 3.11, 3.12 and 3.13.
 
 ## Limits
 
