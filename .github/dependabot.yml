@@ -1,0 +1,13 @@
+# jobscout uses only the Python standard library, so it has no packages to
+# update. What does need updating is the actions the test workflow uses.
+# Dependabot looks once a month and puts every update in one pull request.
+version: 2
+updates:
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: monthly
+    groups:
+      github-actions:
+        patterns:
+          - "*"
